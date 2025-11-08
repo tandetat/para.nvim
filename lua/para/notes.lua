@@ -1,7 +1,6 @@
 local M = {}
 
-local utils = require("para.utils")
-local config = require("para.config").config
+require("para.utils")
 
 local function slugify(s)
 	-- trim leading/trailing whitespace
@@ -83,13 +82,16 @@ end
 
 function M.new_note(category)
 	-- category expects lowercase: "projects", "areas", or "resources"
-	if not config.vault_dir or config.vault_dir == "" then
-		utils.notify("vault_dir not set, run setup()", "error")
+	if
+		not require("para.config").config.vault_dir
+		or require("para.config").config.vault_dir == ""
+	then
+		require("para.utils").notify("vault_dir not set, run setup()", "error")
 		return
 	end
 
 	local cat = category:lower()
-	local base = config.vault_dir .. "/" .. cat
+	local base = require("para.config").config.vault_dir .. "/" .. cat
 
 	-- gather subfolders (case insensitive)
 	local subs = {}
@@ -98,18 +100,18 @@ function M.new_note(category)
 	end
 
 	if #subs == 0 then
-		utils.notify("No subfolders in " .. base, "warn")
+		require("para.utils").notify("No subfolders in " .. base, "warn")
 		return
 	end
 
 	float_select(subs, function(sub)
 		vim.ui.input({ prompt = "Note title:" }, function(input)
 			if not input or input == "" then
-				utils.notify("Note creation canceled", "info")
+				require("para.utils").notify("Note creation canceled", "info")
 				return
 			end
 			local fname = slugify(input) .. ".md"
-			local dest = string.format("%s/%s/%s", config.vault_dir, cat, sub)
+			local dest = string.format("%s/%s/%s", require("para.config").config.vault_dir, cat, sub)
 			vim.fn.mkdir(dest, "p")
 			local file = dest .. "/" .. fname
 			vim.cmd("edit " .. vim.fn.fnameescape(file))
